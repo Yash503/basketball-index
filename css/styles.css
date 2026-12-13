@@ -1,4 +1,4 @@
-/* Basketball Index design system. Tokens first, then base, layout, components, legacy-class styles, responsive. */
+/* NBA Index design system. Tokens first, then base, layout, components, legacy-class styles, responsive. */
 .fav-btn[aria-pressed="true"] { color: #f5b301; border-color: currentColor; } /* favourites (★) */
 .fav-star { color: #f5b301; }
 :root {

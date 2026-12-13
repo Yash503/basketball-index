@@ -1,5 +1,5 @@
 {
-  "name": "basketball-index",
+  "name": "nba-index",
   "private": true,
   "description": "Static NBA stats site. No build step; this file only exists for the Node test dependencies.",
   "scripts": {

@@ -92,7 +92,7 @@ export function drawShareCard({ p, team, season, row, pct, keys }) {
     x.fillStyle = pc >= 80 ? '#2ee6a6' : pc >= 50 ? '#4cc9f0' : pc >= 25 ? '#ffd166' : '#ff5d6c'; x.fillRect(190, y, 560 * pc / 100, 18);
     x.fillStyle = '#eef1f7'; x.font = '600 19px Inter, sans-serif'; x.fillText(`${fmtStat(k, row[k])}  ·  ${Math.round(pc)}th pct`, 770, y + 16);
   });
-  x.fillStyle = '#ff7a1a'; x.font = '700 22px "Barlow Condensed", sans-serif'; x.fillText('THE BASKETBALL INDEX', 60, 606);
+  x.fillStyle = '#ff7a1a'; x.font = '700 22px "Barlow Condensed", sans-serif'; x.fillText('NBA INDEX', 60, 606);
   x.fillStyle = '#8a94a9'; x.font = '500 18px Inter, sans-serif'; x.textAlign = 'right';
   x.fillText('Percentiles vs players with 10+ GP', 1140, 606); x.textAlign = 'left';
   return c;

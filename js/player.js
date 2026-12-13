@@ -17,7 +17,7 @@ function compareAction(id, name) {
   const paint = () => {
     const n = getCmp().length;
     wrap.replaceChildren(h('button', { type: 'button', class: 'btn btn-primary', onclick: () => { addToCompare(id, name); paint(); } }, 'Add to compare'),
-      n >= 2 || (n === 1 && !getCmp().includes(id)) ? h('a', { class: 'btn', href: compareHref(id) }, `Open compare (${n})`) : null);
+      n >= 2 || (n === 1 && !getCmp().includes(id)) ? h('a', { class: 'btn', href: compareHref(id) }, `Open compare (${n})`) : '');
   };
   paint();
   return wrap;

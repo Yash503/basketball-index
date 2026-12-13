@@ -90,7 +90,7 @@ export async function renderHome(root) {
   root.append(
     h('section', { class: 'hero pf-hero' }, heroBackdrop(), h('div', { class: 'container pf-hero-in' },
       h('div', { class: 'eyebrow' }, `Season ${S.season}`),
-      h('h1', {}, 'The ', h('em', {}, 'Basketball'), ' Index'),
+      h('h1', {}, h('em', {}, 'NBA'), ' Index'),
       h('p', {}, 'Form, percentiles and look-alikes for every NBA player. Not just box scores.'),
       searchBox())),
     h('div', { class: 'container' },

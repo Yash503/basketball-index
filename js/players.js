@@ -185,7 +185,7 @@ export async function renderPlayers(root, query = new URLSearchParams()) {
           h('ol', {}, top.map(r => h('li', {}, h('a', { class: 'row', href: withSeason(`#/player/${r.PLAYER_ID}`) }, playerPhoto(r.p, 28, r.PLAYER_ID), h('span', { class: 'pf-board-n' }, r.p.name), h('span', { class: 'muted small' }, r.team)), h('b', {}, fmtStat(k, r[k]))))),
           h('button', { class: 'btn', onclick: () => { F.view = 'table'; F.sort = k; F.dir = -1; root.replaceChildren(); renderPlayers(root); } }, 'Full ranking →'));
       });
-      out.replaceChildren(h('div', { class: 'grid grid-auto pf-boards' }, boards), !total ? h('p', { class: 'muted' }, 'No players match these filters.') : null);
+      out.replaceChildren(h('div', { class: 'grid grid-auto pf-boards' }, boards), !total ? h('p', { class: 'muted' }, 'No players match these filters.') : '');
       return;
     }
     if (F.view === 'cards') {
@@ -196,8 +196,8 @@ export async function renderPlayers(root, query = new URLSearchParams()) {
         if (name) frag.push(h('h3', { class: 'group-title' }, `${name} `, h('span', { class: 'muted' }, `(${list.length})`)));
         frag.push(h('div', { class: 'grid grid-auto pgrid' }, part));
       }
-      out.replaceChildren(...frag, !total ? h('p', { class: 'muted' }, 'No players match these filters.') : null,
-        !gkey && total > shown ? h('button', { class: 'btn', onclick: () => { F.limit = 1e9; draw(); } }, `Show all ${total}`) : null);
+      out.replaceChildren(...frag, !total ? h('p', { class: 'muted' }, 'No players match these filters.') : '',
+        !gkey && total > shown ? h('button', { class: 'btn', onclick: () => { F.limit = 1e9; draw(); } }, `Show all ${total}`) : '');
       return;
     }
     const tbody = h('tbody');

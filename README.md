@@ -1,10 +1,10 @@
-# 🏀 The Basketball Index
+# 🏀 NBA Index
 
 **A fast, free NBA stats site: look up any player, compare them side by side, chart their form and follow today's games.**
 
-👉 **[Open the site](https://yash503.github.io/basketball-index/)**
+👉 **[Open the site](https://yash503.github.io/nba-index/)**
 
-The Basketball Index covers every NBA player and team across five regular seasons (2022-23 to 2026-27) with traditional and advanced stats, game-by-game logs and similar-player search. There's nothing to sign up for or install, and it works on desktop and mobile.
+NBA Index covers every NBA player and team across five regular seasons (2022-23 to 2026-27) with traditional and advanced stats, game-by-game logs and similar-player search. There's nothing to sign up for or install, and it works on desktop and mobile.
 
 ## What you can do
 
@@ -40,7 +40,7 @@ Plot every player in a season on any two stats you choose, such as usage against
 
 Season stats, game logs and bios come from NBA.com (via the open-source [`nba_api`](https://github.com/swar/nba_api)). Live scores and standings come from NBA.com and ESPN's public feeds. Season stats are updated periodically rather than in real time; the footer of the site shows when the data was last refreshed.
 
-*The Basketball Index is an independent fan project for personal and educational use. It is not affiliated with or endorsed by the NBA or ESPN.*
+*NBA Index is an independent fan project for personal and educational use. It is not affiliated with or endorsed by the NBA or ESPN.*
 
 ---
 
