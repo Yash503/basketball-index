@@ -9,11 +9,12 @@ import { renderScatter } from './scatter.js';
 import { renderHome } from './home.js';
 import { renderTeam, renderTeams } from './team.js';
 import { renderLeague } from './lg-league.js';
+import { renderGame } from './game.js';
 import { renderLive, SOURCE_CREDITS } from './sources.js';
 
 const view = $('#view');
 const sel = $('#season');
-const TITLES = { home: 'Home', players: 'Players', player: 'Player', compare: 'Compare', graph: 'Graphs', scatter: 'Scatter', live: 'Live', league: 'League', team: 'Team', teams: 'Teams' };
+const TITLES = { home: 'Home', players: 'Players', player: 'Player', compare: 'Compare', graph: 'Graphs', scatter: 'Scatter', live: 'Live', game: 'Game', league: 'League', team: 'Team', teams: 'Teams' };
 
 let routeToken = 0;
 let lastPath = null;
@@ -33,7 +34,7 @@ async function route() {
   lastPath = path;
   document.body.classList.toggle('home', name === 'home');
   document.querySelectorAll('nav a').forEach(a => a.classList.toggle('active',
-    a.dataset.route === name || (name === 'player' && a.dataset.route === 'players') || (name === 'team' && a.dataset.route === 'teams')));
+    a.dataset.route === name || (name === 'player' && a.dataset.route === 'players') || (name === 'team' && a.dataset.route === 'teams') || (name === 'game' && a.dataset.route === 'live')));
   document.title = `${TITLES[name] || 'Not found'} · NBA Index`;
   try {
     if (!TITLES[name]) root.append(emptyState('Page not found', `There is no page called "${name}".`, 'error-state'));
@@ -43,6 +44,7 @@ async function route() {
     else if (name === 'scatter') await renderScatter(root, arg, query);
     else if (name === 'league') await renderLeague(root);
     else if (name === 'live') await renderLive(root);
+    else if (name === 'game') await renderGame(root, arg, query);
     else if (name === 'players') await renderPlayers(root, query);
     else if (name === 'teams') await renderTeams(root);
     else if (name === 'team') { const t = await renderTeam(root, arg); if (t && mine === routeToken) document.title = `${t.name} · NBA Index`; }

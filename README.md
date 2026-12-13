@@ -11,6 +11,17 @@ NBA Index covers every NBA player and team across five regular seasons (2022-23 
 ### 🔴 Live
 Today's scoreboard and the conference standings, with a refresh button. Games involving teams you follow appear first.
 
+### 🏀 Game pages
+**Click any game** on the Live tab (or the League hub) to open its own page:
+
+- **Expected score and win chance** before tip-off, from the site's own model built on each team's offensive and defensive ratings, pace and home-court edge. Finished games show how the result compared, including upsets ("won with only a 28% pre-game chance").
+- **Player of the Game:** the site's own pick (the best Game Score, with a small bonus for the winning team), plus each team's top performers.
+- **Outstanding performances:** 30+ point games, double- and triple-doubles, and big steal, block or three-point nights.
+- **Outlier performances:** who played far above or below their own usual game this season (measured against their game log, flagging season highs and lows).
+- **Win-probability chart**, the biggest **scoring runs**, lead changes, the **score by quarter**, team stats side by side and the **full box score**.
+
+Upcoming games show the projection and a season-stats matchup preview.
+
 ### 👤 Players
 Browse the whole league in one table. Search by name, filter by team, position or draft class, sort by any column, and switch between basic, advanced and "all stats" views. A minimum-games filter stops one-game wonders from topping the shooting charts.
 
@@ -53,5 +64,5 @@ python3 -m http.server 8000      # then open http://localhost:8000
 ```
 
 - **Refresh the data:** `pipeline/fetch_data.py` (see [`pipeline/README.md`](pipeline/README.md)).
-- **Run the tests:** `npm install && npm test`.
+- **Run the tests:** `npm install && npm test`. Just the game-detail tests: `node tests/game.mjs` (prints `ALL PASSED`).
 - **Data formats, page internals and change notes:** [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md).

@@ -1,6 +1,7 @@
 {
   "name": "nba-index",
   "private": true,
+  "type": "module",
   "description": "Static NBA stats site. No build step; this file only exists for the Node test dependencies.",
   "scripts": {
     "test": "node tests/run.mjs"

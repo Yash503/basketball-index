@@ -3,7 +3,7 @@
 // in data/ (team_stats, team_gamelogs, stats); nothing is invented (no salary, lineup or injury data in this dataset).
 import { S, loadStats, loadTeamStats, loadTeamGamelogs, hasGamelogs, formOf, expectedWinPct } from './data.js';
 import { h, fmtStat, sortableTable, favTeamAbbrs, favFirst, withSeason } from './util.js';
-import { loadLive } from './sources.js';
+import { loadLive, gameHref } from './sources.js';
 
 const sgn = (v, d = 1) => (v == null ? '–' : (v > 0 ? '+' : '') + v.toFixed(d));
 const tname = id => S.teamById[id]?.name || String(id);
@@ -85,7 +85,7 @@ export function liveStrip() {
     const mine = favTeamAbbrs();
     box.replaceChildren(
       h('div', { class: 'lg-live-head' }, h('b', {}, live ? `● ${live} live now` : `Games ${String(sb.value.date || '').slice(0, 10)}`), h('a', { href: withSeason('#/live'), class: 'small' }, 'Scoreboard & standings →')),
-      h('div', { class: 'lg-live-games' }, favFirst(g, mine).slice(0, 12).map(x => h('a', { class: 'lg-livegame ' + x.status, href: withSeason(`#/team/${x.home.abbr}`) },
+      h('div', { class: 'lg-live-games' }, favFirst(g, mine).slice(0, 12).map(x => h('a', { class: 'lg-livegame ' + x.status, href: gameHref(x) },
         h('span', {}, mine.includes(x.home.abbr) || mine.includes(x.away.abbr) ? h('span', { class: 'fav-star', title: 'Your team' }, '★ ') : null, `${x.away.abbr} ${x.status === 'pre' ? '' : x.away.score ?? ''}`), h('span', {}, `${x.home.abbr} ${x.status === 'pre' ? '' : x.home.score ?? ''}`),
         h('small', { class: 'muted' }, x.status === 'pre' ? 'Upcoming' : x.detail)))));
   }).catch(() => { /* no live data: strip stays hidden */ });

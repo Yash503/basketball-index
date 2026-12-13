@@ -3,7 +3,7 @@ import { S, loadStats, loadTeamStats, loadTeamGamelogs, hasGamelogs } from './da
 import { h, statLabel, statDesc, fmtStat, sortableTable, emptyState, LOWER_IS_BETTER, playerPhoto, favButton, withSeason } from './util.js';
 import { formOf, expectedWinPct } from './data.js';
 import { renderLeagueHub, formDots } from './lg-league.js';
-import { loadLive } from './sources.js';
+import { loadLive, gameHref } from './sources.js';
 
 // Stats shown as league-rank bars on a team page (label, key).
 const RANK_BARS = ['OFF_RATING', 'DEF_RATING', 'NET_RATING', 'PACE', 'EFG_PCT', 'TS_PCT', 'FG3_PCT', 'FT_PCT', 'REB_PCT', 'TM_TOV_PCT', 'AST_PCT', 'PTS', 'STL', 'BLK'];
@@ -135,7 +135,7 @@ export async function renderTeam(root, arg) {
     if (!g || !liveBox.isConnected) return;
     liveBox.hidden = false;
     liveBox.replaceChildren(h('span', { class: 'eyebrow' }, g.status === 'live' ? '● Live now' : g.status === 'final' ? 'Latest result' : 'Next game'),
-      h('b', {}, `${g.away.abbr} ${g.status === 'pre' ? '' : g.away.score ?? ''} @ ${g.home.abbr} ${g.status === 'pre' ? '' : g.home.score ?? ''}`), h('span', { class: 'muted small' }, ` ${g.detail || ''}`));
+      h('a', { href: gameHref(g), title: 'Open game details' }, h('b', {}, `${g.away.abbr} ${g.status === 'pre' ? '' : g.away.score ?? ''} @ ${g.home.abbr} ${g.status === 'pre' ? '' : g.home.score ?? ''}`)), h('span', { class: 'muted small' }, ` ${g.detail || ''}`));
   }).catch(() => {});
   if (row && stats.length > 1) root.append(h('div', { class: 'section-head' }, h('h3', {}, 'League rank by category'), h('span', { class: 'muted small' }, 'Longer bar = better (defence and turnovers are inverted)')), rankBars(stats, row));
   const mc = marginChart(allGames);

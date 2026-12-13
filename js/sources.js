@@ -12,6 +12,7 @@ export const ENDPOINTS = {
   espnScoreboard: 'https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard',
   espnStandings: 'https://site.api.espn.com/apis/v2/sports/basketball/nba/standings',
 };
+export const ESPN_SUMMARY = 'https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=';
 export const SOURCE_CREDITS = [
   { name: 'NBA.com live data (cdn.nba.com, unofficial)', url: 'https://www.nba.com/games' },
   { name: 'ESPN public site API (unofficial)', url: 'https://www.espn.com/nba/' },
@@ -31,7 +32,7 @@ const num = v => { const n = Number(v); return v == null || v === '' || Number.i
 // ESPN tricodes differ from NBA.com's for a few teams; the site keys on NBA tricodes (mirrors pipeline/sources.py).
 const ESPN_TO_NBA = { GS: 'GSW', NY: 'NYK', NO: 'NOP', SA: 'SAS', UTAH: 'UTA', WSH: 'WAS', PHO: 'PHX' };
 // Map an ESPN team object to an NBA tricode: alias map, then known abbr, then match by name/location in teams.json.
-function espnAbbr(team) {
+export function espnAbbr(team) {
   const raw = String(team?.abbreviation || '').toUpperCase();
   const a = ESPN_TO_NBA[raw] || raw;
   if (!S.teams.length || S.teamByAbbr[a]) return a;
@@ -47,7 +48,7 @@ function fromNbaCdn(j) {
   const side = t => ({ abbr: t.teamTricode, name: t.teamName ? `${t.teamCity || ''} ${t.teamName}`.trim() : t.teamTricode,
     score: num(t.score), record: t.wins != null ? `${t.wins}-${t.losses}` : null });
   return { source: 'NBA.com live data', date: sb.gameDate || null, games: sb.games.map(g => ({
-    id: g.gameId, status: g.gameStatus === 3 ? 'final' : g.gameStatus === 2 ? 'live' : 'pre',
+    id: g.gameId, src: 'nba', status: g.gameStatus === 3 ? 'final' : g.gameStatus === 2 ? 'live' : 'pre',
     detail: String(g.gameStatusText || '').trim(), start: g.gameTimeUTC || null,
     away: side(g.awayTeam), home: side(g.homeTeam) })) };
 }
@@ -60,7 +61,7 @@ function fromEspnScoreboard(j) {
       return { abbr: espnAbbr(x.team), name: x.team.displayName, score: num(x.score), record: x.records?.[0]?.summary ?? null };
     };
     const st = ev.status?.type?.state;
-    return { id: ev.id, status: st === 'post' ? 'final' : st === 'in' ? 'live' : 'pre',
+    return { id: ev.id, src: 'espn', status: st === 'post' ? 'final' : st === 'in' ? 'live' : 'pre',
       detail: ev.status?.type?.shortDetail || '', start: ev.date || null, away: side('away'), home: side('home') };
   }).filter(Boolean);
   return { source: 'ESPN', date: j.day?.date || null, games };
@@ -84,6 +85,45 @@ function fromEspnStandings(j) {
   return out;
 }
 
+// ---- game detail support ----
+// NBA.com game ids look like 0022600123; ESPN event ids are plain numbers. Match by date + team pair on ESPN's scoreboard.
+export const isNbaId = id => /^00\d{8}$/.test(String(id));
+// Synthetic local ids look like 2026-12-13_BOS-NYK (no '|' or other characters needing URL-encoding, since parseHash does not decode).
+const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
+// ESPN event ids: 9+ digits, never starting '00' (NBA.com ids are 10 digits starting '00').
+export const isEspnId = id => /^[1-9]\d{8,}$/.test(String(id)) && !isNbaId(id);
+// ESPN's ?dates= is the US/Eastern calendar day, so convert UTC tip-off times before taking the date.
+const ET_FMT = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' });
+export function etDay(iso) {
+  const t = new Date(iso);
+  return iso && !isNaN(t) ? ET_FMT.format(t) : '';
+}
+const shiftDay = (day, n) => new Date(Date.parse(day + 'T12:00:00Z') + n * 864e5).toISOString().slice(0, 10);
+export function gameHref(g) {
+  const day = [etDay(g.start), String(g.date || '').slice(0, 10)].find(x => DAY_RE.test(x)) || '';
+  return withSeason(`#/game/${encodeURIComponent(g.id)}?a=${g.away.abbr}&h=${g.home.abbr}${day ? '&d=' + day : ''}`);
+}
+export function matchEspnEvent(sb, a, hm) {
+  const g = (sb?.games || []).find(x => x.away.abbr === a && x.home.abbr === hm) || (sb?.games || []).find(x => x.away.abbr === hm && x.home.abbr === a);
+  return g ? g.id : null;
+}
+// Resolve the ESPN event id for a game (ESPN ids pass straight through). Tries today's board, then the game's date.
+// Handles ESPN ids, NBA ids (0022600123) and synthetic local ids (2026-12-13_AWY-HOM); date comes from `day`, else from the id.
+export async function resolveEspnId(id, a, hm, day) {
+  if (isEspnId(id)) return String(id);
+  let dec = String(id || ''); try { dec = decodeURIComponent(dec); } catch { /* keep raw */ }
+  const m = /^(\d{4}-\d{2}-\d{2})[_|]([A-Z]{2,4})-([A-Z]{2,4})$/.exec(dec);
+  if (m) { day = day || m[1]; a = a || m[2]; hm = hm || m[3]; }
+  const tries = [];
+  if (DAY_RE.test(day || '')) for (const d of [day, shiftDay(day, -1)]) tries.push(`${ENDPOINTS.espnScoreboard}?dates=${d.replace(/-/g, '')}`);
+  tries.push(ENDPOINTS.espnScoreboard);
+  for (const u of tries) {
+    try { const e = matchEspnEvent(fromEspnScoreboard(await getJSON(u)), a, hm); if (e) return e; } catch { /* try the next */ }
+  }
+  return null;
+}
+export const loadEspnSummary = id => getJSON(ESPN_SUMMARY + encodeURIComponent(id), 9000);
+
 // ---- local fallbacks built from the loaded data (works offline / with sample data) ----
 async function snapshot() {
   const j = await getJSON(S.base.replace(/data-sample\/$/, 'data/') + 'live.json').catch(() => null);
@@ -96,7 +136,7 @@ async function localScoreboard() {
   const oppOf = r => String(r.MATCHUP || '').split(/\s+(?:vs\.|@)\s+/)[1];
   const byGame = new Map();
   for (const rows of logs.values()) for (const r of rows) {
-    const key = r.GAME_ID ?? `${r.GAME_DATE}|${[abbrOf(r), oppOf(r)].sort().join('-')}`;
+    const key = r.GAME_ID ?? `${r.GAME_DATE}_${[abbrOf(r), oppOf(r)].sort().join('-')}`;
     if (!byGame.has(key)) byGame.set(key, []);
     byGame.get(key).push(r);
   }
@@ -110,7 +150,7 @@ async function localScoreboard() {
     const oppScore = r => r.PLUS_MINUS != null ? r.PTS - r.PLUS_MINUS : null;
     const home = homeRow ? side(homeRow, abbrOf(homeRow), homeRow.PTS) : side(awayRow, oppOf(awayRow), oppScore(awayRow));
     const away = awayRow ? side(awayRow, abbrOf(awayRow), awayRow.PTS) : side(homeRow, oppOf(homeRow), oppScore(homeRow));
-    return { id: String(key), status: 'final', detail: 'Final', away, home };
+    return { id: String(key), src: 'local', date: last, status: 'final', detail: 'Final', away, home };
   });
   return { source: `Local game logs (${S.sample ? 'sample data' : 'data/'})`, date: last, games };
 }
@@ -182,7 +222,7 @@ function gameCard(g, mine = []) {
     if (!Number.isNaN(d.getTime())) detail = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
   }
   const star = mine.includes(g.home.abbr) || mine.includes(g.away.abbr);
-  return h('div', { class: 'game ' + g.status },
+  return h('a', { class: 'game ' + g.status, href: gameHref(g), title: 'Open game details' },
     h('div', { class: 'gstatus' }, star ? h('span', { class: 'fav-star', title: 'Your team' }, '★ ') : null, g.status === 'live' ? h('span', { class: 'livedot' }, '● ') : null, detail),
     row(g.away, aw, hw), row(g.home, hw, aw));
 }
