@@ -1,0 +1,5 @@
+[
+  {"id": 9001, "abbr": "SAM", "name": "Sample City Demos", "city": "Sample City", "conf": "East", "div": "Atlantic", "color": "#007A33"},
+  {"id": 9002, "abbr": "TST", "name": "Test Town Mocks", "city": "Test Town", "conf": "West", "div": "Pacific", "color": "#552583"},
+  {"id": 9003, "abbr": "FAK", "name": "Fakeville Placeholders", "city": "Fakeville", "conf": "West", "div": "Northwest", "color": "#CE1141"}
+]

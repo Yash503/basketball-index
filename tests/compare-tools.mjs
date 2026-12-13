@@ -1,0 +1,38 @@
+// node tests/compare-tools.mjs : unit + DOM test of js/compare-tools.js against data-sample/ (file-backed fetch)
+import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath, pathToFileURL } from 'node:url'; import { createRequire } from 'node:module';
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const { JSDOM } = createRequire(path.join(ROOT, 'package.json'))('jsdom');
+const dom = new JSDOM('<!doctype html><body></body>'); globalThis.document = dom.window.document; globalThis.window = dom.window;
+globalThis.fetch = async u => { const f = path.join(ROOT, 'data-sample', String(u).replace(/^\.?\/?(data-sample\/)?/, '')); return fs.existsSync(f) ? { ok: true, json: async () => JSON.parse(fs.readFileSync(f, 'utf8')) } : { ok: false, status: 404 }; };
+const D = await import(pathToFileURL(path.join(ROOT, 'js/data.js'))); const T = await import(pathToFileURL(path.join(ROOT, 'js/compare-tools.js')));
+let fail = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fail++; };
+ok(T.median([1, 3, 2, null]) === 2, 'median'); ok(Math.abs(T.stdev([2, 4, 4, 4, 5, 5, 7, 9]) - 2.138) < 0.01, 'stdev');
+ok(T.fantasyPoints({ PTS: 10, REB: 8, AST: 4, STL: 1, BLK: 1, TOV: 2 }) === 10 + 10 + 6 + 2 + 2 - 1, 'DK fantasy'); ok(T.fantasyPoints({ PTS: 5 }) === null, 'fantasy null on sparse');
+ok(T.statOf({ PTS: 10, REB: 5, AST: null }, 'PRA') === null && T.statOf({ PTS: 10, REB: 5, AST: 2 }, 'PRA') === 17, 'combo stat');
+ok(T.isHome({ MATCHUP: 'SAM vs. TST' }) && T.isAway({ MATCHUP: 'SAM @ FAK' }), 'home/away');
+const g = [10, 20, 30, 40, 50].map((p, i) => ({ PTS: p, MIN: 30, MATCHUP: i % 2 ? 'A @ B' : 'A vs. B' }));
+const hr = T.hitRate(g, 'PTS', 25); ok(hr.over === 3 && hr.under === 2, 'hitRate all'); ok(T.hitRate(g, 'PTS', 25, 2).rate === 1, 'hitRate last2'); ok(T.hitRate(g, 'PTS', 30, null, 'home').push === 1, 'push, home split'); ok(T.hitRate([], 'PTS', 5) === null, 'empty->null');
+const p = T.profile(g, 'PTS'); ok(p.median === 30 && p.floor === 14 && p.ceiling === 46, 'profile floor/ceiling');
+ok(T.per36({ PTS: 20, MIN: 24 }, 'PTS') === 30 && T.per36({ PTS: 20 }, 'PTS') === null, 'per36');
+const sel = [{ p: { name: 'A' }, PTS: 20, TOV: 2 }, { p: { name: 'B' }, PTS: 10, TOV: 3 }];
+const h2 = T.headToHead(sel, ['PTS', 'TOV', 'GP']); ok(h2.wins[0] === 2 && h2.cats.length === 2, 'headToHead'); ok(T.verdict(sel, h2, [30, 20], [{ cv: .2 }, { cv: .5 }]).length === 3, 'verdict');
+const fr = { PTS: 10, REB: 10, AST: 10, STL: 1, BLK: 1, TOV: 1 };
+ok(T.statOf(fr, 'FPTS', 'FD') !== T.statOf(fr, 'FPTS', 'DK') && T.statOf(fr, 'FPTS') === T.statOf(fr, 'FPTS', 'DK'), 'statOf FPTS follows fmt');
+const fg = [1, 2, 3].map(x => ({ PTS: 10, REB: 10, AST: 10, STL: x, BLK: 0, TOV: 0 }));
+ok(T.profile(fg, 'FPTS', 'FD').mean !== T.profile(fg, 'FPTS', 'DK').mean, 'profile FPTS follows fmt');
+ok(T.hitRate(fg, 'FPTS', 44.5, null, null, 'FD').over !== T.hitRate(fg, 'FPTS', 44.5, null, null, 'DK').over, 'hitRate FPTS follows fmt');
+ok(T.propLabel('FPTS', 'FD') === 'Fantasy (FD)' && T.propLabel('PTS') === 'Points', 'propLabel');
+await D.init(); D.S.season = '2026-27';
+const rows = await D.loadStats('2026-27'); const sel2 = rows.slice(0, 3);
+const root = document.createElement('div'); document.body.append(root);
+await T.renderCompareTools(root, sel2, '2026-27', { keys: ['PTS', 'REB', 'AST', 'TOV', 'GP'] });
+const txt = root.textContent; ok(/Fantasy & per-36/.test(txt) && /Consistency/.test(txt) && /Prop-line lab/.test(txt) && /Verdict/.test(txt), 'all four sections render');
+ok(root.querySelectorAll('input.cmp-line').length === 3, 'line inputs'); ok(!/NaN|undefined/.test(txt), 'no NaN/undefined in text'); console.log(txt.slice(0, 600));
+root.querySelector('.segmented button:nth-child(2)').click(); ok(/\/36/.test(root.textContent), 'per-36 toggle');
+const inp = root.querySelector('input.cmp-line'); inp.value = '999'; inp.dispatchEvent(new dom.window.Event('change')); ok(/0%/.test(root.textContent), 'huge line -> 0% over');
+ok([...root.querySelectorAll('option')].some(o => o.textContent === 'Fantasy (DK)'), 'prop option labelled DK');
+root.querySelectorAll('.segmented')[1].querySelectorAll('button')[1].click(); ok([...root.querySelectorAll('option')].some(o => o.textContent === 'Fantasy (FD)') && ![...root.querySelectorAll('option')].some(o => o.textContent === 'Fantasy (DK)'), 'FD toggle relabels prop option');
+{ const gl = await D.loadGamelogs('2026-27'); const few = sel2.map(r => ({ ...r, PLAYER_ID: 'x' + r.PLAYER_ID })); few.forEach((r, i) => gl.set(r.PLAYER_ID, (gl.get(sel2[i].PLAYER_ID) || []).slice(0, 4)));
+  const r2 = document.createElement('div'); document.body.append(r2); await T.renderCompareTools(r2, few, '2026-27', { keys: ['PTS'] });
+  ok(r2.querySelectorAll('.small-sample').length > 0, 'small-sample tag when n<10'); ok(r2.querySelectorAll('.cmp-cell.best .small-sample').length === 0, 'no best highlight on n<5 hit rates'); }
+console.log(fail ? `${fail} FAILED` : 'ALL PASSED'); process.exit(fail ? 1 : 0);

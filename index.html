@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Basketball Index</title>
+  <meta name="description" content="Player stats, live scores, comparisons, graphs and scatter plots for the NBA, with similar-player search across seasons.">
+  <meta name="theme-color" content="#0b0e14">
+  <meta name="color-scheme" content="dark light">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="The Basketball Index">
+  <meta property="og:description" content="Player stats, live scores, comparisons, graphs and scatter plots for the NBA.">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23ff7a1a'/%3E%3Cpath d='M16 1v30M1 16h30M5 5c7 7 7 15 0 22M27 5c-7 7-7 15 0 22' stroke='%231a0d00' stroke-width='1.8' fill='none'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <link rel="stylesheet" href="css/features.css">
+  <script>try{var t=localStorage.getItem("bi-theme")||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");document.documentElement.dataset.theme=t}catch(e){}</script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body class="home">
+  <a class="skip-link" href="#view">Skip to content</a>
+  <div id="banner" class="banner" role="status" hidden>
+    ⚠ SAMPLE / DEMO DATA — made-up numbers for fictional players, shown because real data in <code>./data/</code> was not found (or is flagged as sample).
+    Run <code>pipeline/fetch_data.py</code> (see README) to load real NBA stats.
+  </div>
+  <header>
+    <a class="brand" href="#/" aria-label="The Basketball Index home"><span class="logo" aria-hidden="true">🏀</span><span class="brand-text">Basketball Index</span></a>
+    <nav aria-label="Main">
+      <a href="#/league" data-route="league">League</a>
+      <a href="#/live" data-route="live">Live</a>
+      <a href="#/players" data-route="players">Players</a>
+      <a href="#/teams" data-route="teams">Teams</a>
+      <a href="#/compare" data-route="compare">Compare</a>
+      <a href="#/graph" data-route="graph">Graphs</a>
+      <a href="#/scatter" data-route="scatter">Scatter</a>
+    </nav>
+    <button type="button" id="search-btn" class="hdr-btn search-btn" aria-label="Search players and teams (Ctrl or Cmd + K)"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="search-label">Search</span><kbd>⌘K</kbd></button>
+    <button type="button" id="theme-btn" class="hdr-btn icon-btn" aria-label="Toggle light/dark theme" title="Toggle theme (T)"></button>
+    <button type="button" id="help-btn" class="hdr-btn icon-btn" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)">?</button>
+    <label class="season">Season <select id="season" aria-label="Season"></select></label>
+  </header>
+  <main id="view" tabindex="-1"><div class="skeleton" style="height:240px"></div></main>
+  <footer>
+    <div id="sources"></div>
+    <div>Not affiliated with or endorsed by the NBA. Data is for personal/educational use.</div>
+  </footer>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
